@@ -38,7 +38,7 @@ There are $323$ primes less than $10000$ with one or more Fibonacci primitive ro
 Find the sum of the primes less than $100\,000\,000$ with at least one Fibonacci primitive root.
 
 ANSWER: 74204709657207
-Solve time: ~38 seconds
+Solve time: ~31 seconds
 
 ---
 MATHEMATICAL DERIVATION:
@@ -84,11 +84,15 @@ MATHEMATICAL DERIVATION:
        factors q | (p - 1).
 
 4. Fast Factorization and Modular Square Roots:
-   - A NumPy uint16 factor table up to N = 10^8 stores a prime factor <= 10^4
-     for every composite integer (0 for primes), simultaneously providing all
-     candidate primes p == 1 or 9 (mod 10) and O(log p) factorization of p - 1.
-   - sqrt(5) mod p is computed using Tonelli-Shanks (util.utils.tonelli_shanks),
-     with fast closed-form paths for p == 3 (mod 4) and p == 5 (mod 8).
+   - A NumPy uint16 smallest-prime-factor (SPF) table up to N = 10^8 stores
+     the smallest prime factor <= 10^4 for every composite integer (0 for
+     primes), simultaneously providing all candidate primes p == 1 or 9 (mod 10)
+     and O(log p) factorization of p - 1 in ascending prime order (testing small
+     factors q = 3, 5, 7 first for early rejection).
+   - sqrt(5) mod p is computed via specialized Tonelli-Shanks without a
+     redundant Legendre check (since p == 1, 9 mod 10 already guarantees
+     (5 / p) = 1), using 1-pow closed forms for p == 3 (mod 4) and
+     p == 5 (mod 8), and skipping guaranteed residues z = 2, 5 for p == 1 (mod 8).
 """
 
 import math
@@ -96,7 +100,58 @@ import unittest
 
 import numpy as np
 
-from util.utils import primes_upto, timeit, tonelli_shanks
+from util.utils import primes_upto, timeit
+
+
+_QNR_CANDIDATES = (3, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97)
+
+
+def _sqrt5_mod_p(p: int) -> int:
+    """Computes sqrt(5) mod p for an odd prime p == 1 or 4 (mod 5)."""
+    if (p & 3) == 3:
+        return pow(5, (p + 1) >> 2, p)
+    if (p & 7) == 5:
+        v = pow(10, (p - 5) >> 3, p)
+        i = (10 * v * v) % p
+        return (5 * v * (i - 1)) % p
+
+    # General Tonelli-Shanks for p == 1 (mod 8)
+    pm1 = p - 1
+    q = pm1
+    s = 0
+    while (q & 1) == 0:
+        q >>= 1
+        s += 1
+
+    half = pm1 >> 1
+    z = 0
+    for cand in _QNR_CANDIDATES:
+        if pow(cand, half, p) == pm1:
+            z = cand
+            break
+    if z == 0:
+        z = 101
+        while pow(z, half, p) != pm1:
+            z += 2
+
+    c = pow(z, q, p)
+    r = pow(5, (q + 1) >> 1, p)
+    t = pow(5, q, p)
+    m = s
+
+    while t != 1:
+        temp = (t * t) % p
+        i = 1
+        while temp != 1:
+            temp = (temp * temp) % p
+            i += 1
+        b = pow(c, 1 << (m - i - 1), p)
+        r = (r * b) % p
+        c = (b * b) % p
+        t = (t * c) % p
+        m = i
+
+    return r
 
 
 class Problem437:
@@ -112,7 +167,8 @@ class Problem437:
         dtype = np.uint16 if root_limit < 65535 else np.uint32
         factor = np.zeros(limit, dtype=dtype)
         small_primes = primes_upto(root_limit)
-        for q in small_primes:
+        # Iterate in reverse so factor[n] stores the SMALLEST prime factor (SPF)
+        for q in small_primes[::-1]:
             q_int = int(q)
             factor[q_int * q_int::q_int] = q_int
 
@@ -126,8 +182,8 @@ class Problem437:
 
         for candidates in (primes_mod10_1, primes_mod10_9):
             for p in candidates.tolist():
-                s5 = tonelli_shanks(5, p)
-                r1 = ((1 + s5) * ((p + 1) // 2)) % p
+                s5 = _sqrt5_mod_p(p)
+                r1 = ((1 + s5) * ((p + 1) >> 1)) % p
 
                 pm1 = p - 1
                 # If p == 1 (mod 4), check q = 2 first (rejects 50% immediately)
