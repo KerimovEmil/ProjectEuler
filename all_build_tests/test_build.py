@@ -3,7 +3,8 @@ from importlib import import_module
 from os import listdir, path
 
 
-bad_or_slow_solutions = [400, 421, 459, 534, 558, 571, 618, 630, 657, 739, 754, 769, 880, 1018]
+bad_or_slow_solutions = [400, 421, 437, 459, 534, 558, 571, 618, 630, 657, 739, 754, 769, 880, 1018]
+bad_or_slow_solutions = [400, 421, 437, 534, 558, 571, 618, 630, 657, 739, 754, 769, 880, 1018]
 
 file_path = path.join(path.dirname(__file__), '..', 'solutions',)
 

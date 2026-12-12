@@ -191,6 +191,7 @@ This table catalogs solved Project Euler problems in this repository.
 | PE0421 | [PE0421.py](../solutions/PE0421.py) | Prime factors of n^15 + 1: Sum distinct prime factors <= 10^8 for n <= 10^11. | ~16.1 seconds |
 | PE0432 | [PE0432.py](../solutions/PE0432.py) | Let S(n,m) = ∑φ(n × i) for 1 ≤ i ≤ m. (φ is Euler's totient function) | ~1.65 seconds |
 | PE0435 | [PE0435.py](../solutions/PE0435.py) | The Fibonacci numbers {f_n, n >= 0} are defined recursively as f_n ... | 0.064 seconds |
+| PE0437 | [PE0437.py](../solutions/PE0437.py) | Fibonacci Primitive Roots: Sum of primes < 10^8 with a Fibonacci primitive root via F_p splitting and Tonelli-Shanks. | ~31 seconds |
 | PE0443 | [PE0443.py](../solutions/PE0443.py) | GCD sequence: Find g(10^15) where g(n) = g(n-1) + gcd(n, g(n-1)). | ~0.06 seconds |
 | PE0454 | [PE0454.py](../solutions/PE0454.py) | In the following equation x, y, and n are positive integers: 1/x + 1/y = 1/n. Find F(10^12). | ~5.2 seconds |
 | PE0459 | [PE0459.py](../solutions/PE0459.py) | Flipping Game: Count winning first moves W(10^6) via Tartaglia's theorem and Artin-Schreier Nim-field F_{2^16}. | ~28 seconds |
