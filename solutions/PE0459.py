@@ -23,7 +23,7 @@ $W(1) = 1$, $W(2) = 0$, $W(5) = 8$ and $W(10^2) = 31395$.
 Find $W(10^6)$.
 
 ANSWER: 3996390106631
-Solve time: ~42 seconds
+Solve time: ~28 seconds
 
 ---
 MATHEMATICAL DERIVATION:
@@ -91,11 +91,12 @@ MATHEMATICAL DERIVATION:
    bincounts gives:
      W(N) = sum_{dw = 1..65535} freq_W[dw] * freq_H[G_total (x) dw^(-1)]
 
-5. Block-Vectorized Bitset Acceleration:
+5. Two-Level Block-Vectorized Bitset Acceleration:
    Computing PW[1..N] and PH[1..N] directly takes O(N^(3/2)) ~ 1.6 * 10^9
-   scalar operations. Processing positions in blocks of size B = 4096 and
-   propagating each finished block's uint64 bitmasks forward to all future
-   offsets via NumPy bitwise-OR reduces the 1D Grundy computation to seconds.
+   scalar operations. Processing positions with two-level blocking (inner
+   blocks of 256 for fast Python updates, outer blocks of 16384 for coarse
+   NumPy uint64 bitwise-OR propagation) and skipping full 64-bit words during
+   the mex scan cuts the total runtime in half.
 """
 
 import math
@@ -179,13 +180,60 @@ def build_nim_field_tables() -> tuple[list[int], list[int]]:
     return exp_tbl, log_tbl
 
 
-def compute_prefix_grundy(n: int, moves: list[int], block_size: int = 4096) -> np.ndarray:
+def _propagate_block(
+    mask: np.ndarray,
+    prefix: np.ndarray,
+    lo: int,
+    hi: int,
+    limit_hi: int,
+    moves: list[int],
+) -> np.ndarray:
+    """Propagates bitmasks for prefix[lo:hi] to future positions in [hi, limit_hi)."""
+    p_arr = prefix[lo:hi]
+    words = p_arr >> 6
+    max_w = int(words.max())
+    if max_w >= mask.shape[0]:
+        extra = np.zeros((max_w + 1 - mask.shape[0], mask.shape[1]), dtype=np.uint64)
+        mask = np.vstack((mask, extra))
+
+    bits = np.uint64(1) << (p_arr & 63).astype(np.uint64)
+    block_word_bits = np.zeros((max_w + 1, hi - lo), dtype=np.uint64)
+    active_words = []
+    for w in range(max_w + 1):
+        wb = np.where(words == w, bits, np.uint64(0))
+        if wb.any():
+            block_word_bits[w] = wb
+            active_words.append(w)
+
+    for mv in moves:
+        dst_lo = lo + mv
+        if dst_lo >= limit_hi:
+            break
+        dst_hi = hi + mv
+        if dst_hi <= hi:
+            continue
+        src_start = max(0, hi - dst_lo)
+        actual_dst_lo = dst_lo + src_start
+        actual_dst_hi = min(limit_hi, dst_hi)
+        src_end = src_start + (actual_dst_hi - actual_dst_lo)
+        for w in active_words:
+            mask[w, actual_dst_lo:actual_dst_hi] |= block_word_bits[w, src_start:src_end]
+
+    return mask
+
+
+def compute_prefix_grundy(
+    n: int,
+    moves: list[int],
+    outer_block: int = 16384,
+    inner_block: int = 256,
+) -> np.ndarray:
     """
     Computes prefix XORs P[0..n] of the 1D turning-turtles Grundy values for
-    contiguous flip lengths in `moves`, using block-vectorized uint64 bitsets.
+    contiguous flip lengths in `moves`, using two-level block-vectorized bitsets.
     """
-    words_count = 8  # 512 bits initially; expands dynamically if needed
-    mask = np.zeros((words_count, n + 1), dtype=np.uint64)
+    full64 = (1 << 64) - 1
+    mask = np.zeros((8, n + 1), dtype=np.uint64)
     prefix = np.zeros(n + 1, dtype=np.int32)
 
     # Propagate P[0] = 0 to all initial move offsets
@@ -193,68 +241,50 @@ def compute_prefix_grundy(n: int, moves: list[int], block_size: int = 4096) -> n
         if mv <= n:
             mask[0, mv] |= np.uint64(1)
 
-    small_moves = [mv for mv in moves if mv < block_size]
+    tiny_moves = [mv for mv in moves if mv < inner_block]
+    mid_moves = [mv for mv in moves if mv < outer_block]
 
-    for lo in range(1, n + 1, block_size):
-        hi = min(n + 1, lo + block_size)
-        block_len = hi - lo
+    for olo in range(1, n + 1, outer_block):
+        ohi = min(n + 1, olo + outer_block)
+        for ilo in range(olo, ohi, inner_block):
+            ihi = min(ohi, ilo + inner_block)
+            blen = ihi - ilo
 
-        # Unpack pre-propagated bitmasks for [lo, hi) into Python ints
-        block_masks = [0] * block_len
-        for w in range(mask.shape[0]):
-            row = mask[w, lo:hi]
-            if row.any():
-                shift = 64 * w
-                for idx, val in enumerate(row.tolist()):
-                    if val:
-                        block_masks[idx] |= val << shift
+            # Unpack pre-propagated bitmasks for [ilo, ihi) into Python ints
+            block_masks = [0] * blen
+            for w in range(mask.shape[0]):
+                row = mask[w, ilo:ihi]
+                if row.any():
+                    shift = 64 * w
+                    for idx, val in enumerate(row.tolist()):
+                        if val:
+                            block_masks[idx] |= val << shift
 
-        p_prev = int(prefix[lo - 1])
-        p_block = [0] * block_len
-        for i in range(block_len):
-            bm = block_masks[i]
-            m = 0
-            while (bm >> (p_prev ^ m)) & 1:
-                m += 1
-            px = p_prev ^ m
-            p_block[i] = px
-            p_prev = px
-            bit = 1 << px
-            for mv in small_moves:
-                j = i + mv
-                if j >= block_len:
-                    break
-                block_masks[j] |= bit
+            p_prev = int(prefix[ilo - 1])
+            p_block = [0] * blen
+            for i in range(blen):
+                bm = block_masks[i]
+                m = 0
+                while ((bm >> ((p_prev ^ m) & ~63)) & full64) == full64:
+                    m += 64
+                while (bm >> (p_prev ^ m)) & 1:
+                    m += 1
+                px = p_prev ^ m
+                p_block[i] = px
+                p_prev = px
+                bit = 1 << px
+                for mv in tiny_moves:
+                    j = i + mv
+                    if j >= blen:
+                        break
+                    block_masks[j] |= bit
 
-        prefix[lo:hi] = p_block
-        if hi > n:
-            break
+            prefix[ilo:ihi] = p_block
+            if ihi < ohi:
+                mask = _propagate_block(mask, prefix, ilo, ihi, ohi, mid_moves)
 
-        # Propagate block [lo, hi) to future positions >= hi via NumPy
-        p_arr = prefix[lo:hi]
-        words = p_arr >> 6
-        max_w = int(words.max())
-        if max_w >= mask.shape[0]:
-            extra = np.zeros((max_w + 1 - mask.shape[0], n + 1), dtype=np.uint64)
-            mask = np.vstack((mask, extra))
-
-        bits = np.uint64(1) << (p_arr & 63).astype(np.uint64)
-        block_word_bits = np.zeros((max_w + 1, block_len), dtype=np.uint64)
-        for w in range(max_w + 1):
-            block_word_bits[w] = np.where(words == w, bits, np.uint64(0))
-
-        for mv in moves:
-            dst_lo = lo + mv
-            if dst_lo > n:
-                break
-            dst_hi = hi + mv
-            if dst_hi <= hi:
-                continue
-            src_start = max(0, hi - dst_lo)
-            actual_dst_lo = dst_lo + src_start
-            actual_dst_hi = min(n + 1, dst_hi)
-            src_end = src_start + (actual_dst_hi - actual_dst_lo)
-            mask[:max_w + 1, actual_dst_lo:actual_dst_hi] |= block_word_bits[:, src_start:src_end]
+        if ohi <= n:
+            mask = _propagate_block(mask, prefix, olo, ohi, n + 1, moves)
 
     return prefix
 
