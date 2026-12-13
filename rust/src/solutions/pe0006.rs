@@ -21,6 +21,10 @@ pub fn solve(n: u64) -> u64 {
     square_sum(n) - sum_squares(n)
 }
 
+pub fn solve_default() -> String {
+    solve(100).to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

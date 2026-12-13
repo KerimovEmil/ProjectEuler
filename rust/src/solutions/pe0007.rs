@@ -36,6 +36,10 @@ pub fn solve(n: usize) -> usize {
     unreachable!("bound is guaranteed to contain at least n primes")
 }
 
+pub fn solve_default() -> String {
+    solve(10_001).to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

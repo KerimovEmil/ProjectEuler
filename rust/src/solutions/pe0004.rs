@@ -26,6 +26,10 @@ pub fn solve(num_digits: u32) -> u64 {
     best
 }
 
+pub fn solve_default() -> String {
+    solve(3).to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

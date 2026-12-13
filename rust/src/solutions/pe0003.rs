@@ -12,6 +12,10 @@ pub fn solve(num: u64) -> u64 {
     primes_of_n(num).keys().copied().max().unwrap_or(0)
 }
 
+pub fn solve_default() -> String {
+    solve(600_851_475_143).to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

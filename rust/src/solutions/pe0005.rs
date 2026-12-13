@@ -30,6 +30,10 @@ pub fn solve(upper: u64) -> u64 {
         .fold(1u64, |acc, (p, exp)| acc * p.pow(exp))
 }
 
+pub fn solve_default() -> String {
+    solve(20).to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

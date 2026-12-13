@@ -28,6 +28,11 @@ pub fn solve(series: &str, window_len: usize) -> u64 {
         .unwrap_or(0)
 }
 
+pub fn solve_default() -> String {
+    let series = load_series();
+    solve(&series, 13).to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
