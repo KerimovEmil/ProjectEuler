@@ -247,6 +247,7 @@ const PROBLEMS: &[Entry] = &[
     (785, false, solutions::pe0785::solve_default),
     (791, false, solutions::pe0791::solve_default),
     (804, false, solutions::pe0804::solve_default),
+    (811, false, solutions::pe0811::solve_default),
     (836, false, solutions::pe0836::solve_default),
     (853, false, solutions::pe0853::solve_default),
     (880, true, solutions::pe0880::solve_default),
@@ -293,11 +294,14 @@ fn main() {
             let tag = if is_slow { " [slow]" } else { "" };
             println!("PE{num:04}: {secs:>10.6}s{tag}");
         }
+        let slow_count = PROBLEMS.iter().filter(|&&(_, is_slow, _)| is_slow).count();
+        let fast_count = PROBLEMS.len() - slow_count;
         println!("----------------------------------------");
-        println!("Standard (235 problems): {fast_total_s:.4}s");
-        println!("Slow     ( 15 problems): {slow_total_s:.4}s");
+        println!("Standard ({fast_count:3} problems): {fast_total_s:.4}s");
+        println!("Slow     ({slow_count:3} problems): {slow_total_s:.4}s");
         println!(
-            "Total    (250 problems): {:.4}s",
+            "Total    ({:3} problems): {:.4}s",
+            PROBLEMS.len(),
             fast_total_s + slow_total_s
         );
     }

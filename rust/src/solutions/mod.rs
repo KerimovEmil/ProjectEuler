@@ -239,6 +239,7 @@ pub mod pe0776;
 pub mod pe0785;
 pub mod pe0791;
 pub mod pe0804;
+pub mod pe0811;
 pub mod pe0836;
 pub mod pe0853;
 pub mod pe0880;

@@ -240,6 +240,7 @@ This table catalogs solved Project Euler problems in this repository.
 | PE0785 | [PE0785.py](../solutions/PE0785.py) | Consider the following Diophantine equation: | 0.15 seconds |
 | PE0791 | [PE0791.py](../solutions/PE0791.py) | Average and Variance: Sum of quadruples where mean equals twice variance for n <= 10^8 mod 433494437. | ~0.035 seconds |
 | PE0804 | [PE0804.py](../solutions/PE0804.py) | Counting Binary Quadratic Representations: Find T(10^16) for x^2 + xy + 41y^2. | ~2.8 seconds |
+| PE0811 | [PE0811.py](../solutions/PE0811.py) | Bitwise Recursion: Find H(10^14 + 31, 62) mod 1,000,062,031 via binary zero-bit factorization. | ~0.0001 seconds |
 | PE0836 | [PE0836.py](../solutions/PE0836.py) | Let A be an affine plane over a radically integral local field F wi... | 0.0 seconds |
 | PE0853 | [PE0853.py](../solutions/PE0853.py) | For every positive integer n the Fibonacci sequence modulo n is per... | 0.17 seconds |
 | PE0880 | [PE0880.py](../solutions/PE0880.py) | Nested Radical Pairs: Sum |x|+|y| for (x, y) where sqrt(cbrt(x)+cbrt(y)) = cbrt(a)+cbrt(b)+cbrt(c). | ~10.0 seconds |
