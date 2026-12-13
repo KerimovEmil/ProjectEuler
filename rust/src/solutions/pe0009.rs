@@ -25,6 +25,10 @@ pub fn solve(perimeter: u64) -> Option<u64> {
     None
 }
 
+pub fn solve_default() -> String {
+    solve(1000).unwrap().to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

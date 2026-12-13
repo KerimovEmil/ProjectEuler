@@ -1,37 +1,304 @@
 use std::hint::black_box;
 use std::time::Instant;
 
-use project_euler::solutions::{
-    pe0001, pe0002, pe0003, pe0004, pe0005, pe0006, pe0007, pe0008, pe0009, pe0010,
-};
+use project_euler::solutions;
 
-fn bench<T>(name: &str, iters: u32, mut f: impl FnMut() -> T) {
-    // Warm-up run
-    black_box(f());
+type Entry = (u32, bool, fn() -> String);
 
-    let start = Instant::now();
-    for _ in 0..iters {
-        black_box(f());
-    }
-    let avg_us = start.elapsed().as_secs_f64() * 1_000_000.0 / f64::from(iters);
-    println!("{name:<8} {avg_us:>10.2} us  (avg of {iters} runs)");
-}
+const PROBLEMS: &[Entry] = &[
+    (1, false, solutions::pe0001::solve_default),
+    (2, false, solutions::pe0002::solve_default),
+    (3, false, solutions::pe0003::solve_default),
+    (4, false, solutions::pe0004::solve_default),
+    (5, false, solutions::pe0005::solve_default),
+    (6, false, solutions::pe0006::solve_default),
+    (7, false, solutions::pe0007::solve_default),
+    (8, false, solutions::pe0008::solve_default),
+    (9, false, solutions::pe0009::solve_default),
+    (10, false, solutions::pe0010::solve_default),
+    (11, false, solutions::pe0011::solve_default),
+    (12, false, solutions::pe0012::solve_default),
+    (13, false, solutions::pe0013::solve_default),
+    (14, false, solutions::pe0014::solve_default),
+    (15, false, solutions::pe0015::solve_default),
+    (16, false, solutions::pe0016::solve_default),
+    (17, false, solutions::pe0017::solve_default),
+    (18, false, solutions::pe0018::solve_default),
+    (19, false, solutions::pe0019::solve_default),
+    (20, false, solutions::pe0020::solve_default),
+    (21, false, solutions::pe0021::solve_default),
+    (22, false, solutions::pe0022::solve_default),
+    (23, false, solutions::pe0023::solve_default),
+    (24, false, solutions::pe0024::solve_default),
+    (25, false, solutions::pe0025::solve_default),
+    (26, false, solutions::pe0026::solve_default),
+    (27, false, solutions::pe0027::solve_default),
+    (28, false, solutions::pe0028::solve_default),
+    (29, false, solutions::pe0029::solve_default),
+    (30, false, solutions::pe0030::solve_default),
+    (31, false, solutions::pe0031::solve_default),
+    (32, false, solutions::pe0032::solve_default),
+    (33, false, solutions::pe0033::solve_default),
+    (34, false, solutions::pe0034::solve_default),
+    (35, false, solutions::pe0035::solve_default),
+    (36, false, solutions::pe0036::solve_default),
+    (37, false, solutions::pe0037::solve_default),
+    (38, false, solutions::pe0038::solve_default),
+    (39, false, solutions::pe0039::solve_default),
+    (40, false, solutions::pe0040::solve_default),
+    (41, false, solutions::pe0041::solve_default),
+    (42, false, solutions::pe0042::solve_default),
+    (43, false, solutions::pe0043::solve_default),
+    (44, false, solutions::pe0044::solve_default),
+    (45, false, solutions::pe0045::solve_default),
+    (46, false, solutions::pe0046::solve_default),
+    (47, false, solutions::pe0047::solve_default),
+    (48, false, solutions::pe0048::solve_default),
+    (49, false, solutions::pe0049::solve_default),
+    (50, false, solutions::pe0050::solve_default),
+    (51, false, solutions::pe0051::solve_default),
+    (52, false, solutions::pe0052::solve_default),
+    (53, false, solutions::pe0053::solve_default),
+    (54, false, solutions::pe0054::solve_default),
+    (55, false, solutions::pe0055::solve_default),
+    (56, false, solutions::pe0056::solve_default),
+    (57, false, solutions::pe0057::solve_default),
+    (58, false, solutions::pe0058::solve_default),
+    (59, false, solutions::pe0059::solve_default),
+    (60, false, solutions::pe0060::solve_default),
+    (61, false, solutions::pe0061::solve_default),
+    (62, false, solutions::pe0062::solve_default),
+    (63, false, solutions::pe0063::solve_default),
+    (64, false, solutions::pe0064::solve_default),
+    (65, false, solutions::pe0065::solve_default),
+    (66, false, solutions::pe0066::solve_default),
+    (67, false, solutions::pe0067::solve_default),
+    (68, false, solutions::pe0068::solve_default),
+    (69, false, solutions::pe0069::solve_default),
+    (70, false, solutions::pe0070::solve_default),
+    (71, false, solutions::pe0071::solve_default),
+    (72, false, solutions::pe0072::solve_default),
+    (73, false, solutions::pe0073::solve_default),
+    (74, false, solutions::pe0074::solve_default),
+    (75, false, solutions::pe0075::solve_default),
+    (76, false, solutions::pe0076::solve_default),
+    (77, false, solutions::pe0077::solve_default),
+    (78, false, solutions::pe0078::solve_default),
+    (79, false, solutions::pe0079::solve_default),
+    (80, false, solutions::pe0080::solve_default),
+    (81, false, solutions::pe0081::solve_default),
+    (82, false, solutions::pe0082::solve_default),
+    (83, false, solutions::pe0083::solve_default),
+    (84, false, solutions::pe0084::solve_default),
+    (85, false, solutions::pe0085::solve_default),
+    (86, false, solutions::pe0086::solve_default),
+    (87, false, solutions::pe0087::solve_default),
+    (88, false, solutions::pe0088::solve_default),
+    (89, false, solutions::pe0089::solve_default),
+    (90, false, solutions::pe0090::solve_default),
+    (91, false, solutions::pe0091::solve_default),
+    (92, false, solutions::pe0092::solve_default),
+    (93, false, solutions::pe0093::solve_default),
+    (94, false, solutions::pe0094::solve_default),
+    (95, false, solutions::pe0095::solve_default),
+    (96, false, solutions::pe0096::solve_default),
+    (97, false, solutions::pe0097::solve_default),
+    (98, false, solutions::pe0098::solve_default),
+    (99, false, solutions::pe0099::solve_default),
+    (100, false, solutions::pe0100::solve_default),
+    (101, false, solutions::pe0101::solve_default),
+    (102, false, solutions::pe0102::solve_default),
+    (103, false, solutions::pe0103::solve_default),
+    (104, false, solutions::pe0104::solve_default),
+    (107, false, solutions::pe0107::solve_default),
+    (108, false, solutions::pe0108::solve_default),
+    (109, false, solutions::pe0109::solve_default),
+    (110, false, solutions::pe0110::solve_default),
+    (111, false, solutions::pe0111::solve_default),
+    (112, false, solutions::pe0112::solve_default),
+    (113, false, solutions::pe0113::solve_default),
+    (114, false, solutions::pe0114::solve_default),
+    (115, false, solutions::pe0115::solve_default),
+    (116, false, solutions::pe0116::solve_default),
+    (117, false, solutions::pe0117::solve_default),
+    (119, false, solutions::pe0119::solve_default),
+    (120, false, solutions::pe0120::solve_default),
+    (121, false, solutions::pe0121::solve_default),
+    (123, false, solutions::pe0123::solve_default),
+    (124, false, solutions::pe0124::solve_default),
+    (125, false, solutions::pe0125::solve_default),
+    (131, false, solutions::pe0131::solve_default),
+    (132, false, solutions::pe0132::solve_default),
+    (134, false, solutions::pe0134::solve_default),
+    (137, false, solutions::pe0137::solve_default),
+    (139, false, solutions::pe0139::solve_default),
+    (140, false, solutions::pe0140::solve_default),
+    (144, false, solutions::pe0144::solve_default),
+    (145, false, solutions::pe0145::solve_default),
+    (152, false, solutions::pe0152::solve_default),
+    (154, false, solutions::pe0154::solve_default),
+    (162, false, solutions::pe0162::solve_default),
+    (164, false, solutions::pe0164::solve_default),
+    (169, false, solutions::pe0169::solve_default),
+    (173, false, solutions::pe0173::solve_default),
+    (174, false, solutions::pe0174::solve_default),
+    (179, false, solutions::pe0179::solve_default),
+    (185, false, solutions::pe0185::solve_default),
+    (187, false, solutions::pe0187::solve_default),
+    (188, false, solutions::pe0188::solve_default),
+    (189, false, solutions::pe0189::solve_default),
+    (191, false, solutions::pe0191::solve_default),
+    (193, false, solutions::pe0193::solve_default),
+    (197, false, solutions::pe0197::solve_default),
+    (203, false, solutions::pe0203::solve_default),
+    (204, false, solutions::pe0204::solve_default),
+    (205, false, solutions::pe0205::solve_default),
+    (206, false, solutions::pe0206::solve_default),
+    (211, false, solutions::pe0211::solve_default),
+    (221, false, solutions::pe0221::solve_default),
+    (225, false, solutions::pe0225::solve_default),
+    (229, false, solutions::pe0229::solve_default),
+    (231, false, solutions::pe0231::solve_default),
+    (233, false, solutions::pe0233::solve_default),
+    (235, false, solutions::pe0235::solve_default),
+    (236, false, solutions::pe0236::solve_default),
+    (243, false, solutions::pe0243::solve_default),
+    (250, false, solutions::pe0250::solve_default),
+    (254, false, solutions::pe0254::solve_default),
+    (266, false, solutions::pe0266::solve_default),
+    (267, false, solutions::pe0267::solve_default),
+    (269, false, solutions::pe0269::solve_default),
+    (271, false, solutions::pe0271::solve_default),
+    (272, false, solutions::pe0272::solve_default),
+    (286, false, solutions::pe0286::solve_default),
+    (297, false, solutions::pe0297::solve_default),
+    (301, false, solutions::pe0301::solve_default),
+    (306, false, solutions::pe0306::solve_default),
+    (315, false, solutions::pe0315::solve_default),
+    (330, false, solutions::pe0330::solve_default),
+    (331, false, solutions::pe0331::solve_default),
+    (345, false, solutions::pe0345::solve_default),
+    (347, false, solutions::pe0347::solve_default),
+    (356, false, solutions::pe0356::solve_default),
+    (357, false, solutions::pe0357::solve_default),
+    (365, false, solutions::pe0365::solve_default),
+    (377, false, solutions::pe0377::solve_default),
+    (381, false, solutions::pe0381::solve_default),
+    (392, false, solutions::pe0392::solve_default),
+    (394, false, solutions::pe0394::solve_default),
+    (398, false, solutions::pe0398::solve_default),
+    (399, false, solutions::pe0399::solve_default),
+    (400, true, solutions::pe0400::solve_default),
+    (401, false, solutions::pe0401::solve_default),
+    (402, false, solutions::pe0402::solve_default),
+    (419, false, solutions::pe0419::solve_default),
+    (420, false, solutions::pe0420::solve_default),
+    (421, true, solutions::pe0421::solve_default),
+    (432, false, solutions::pe0432::solve_default),
+    (435, false, solutions::pe0435::solve_default),
+    (437, true, solutions::pe0437::solve_default),
+    (443, false, solutions::pe0443::solve_default),
+    (454, false, solutions::pe0454::solve_default),
+    (459, true, solutions::pe0459::solve_default),
+    (463, false, solutions::pe0463::solve_default),
+    (479, false, solutions::pe0479::solve_default),
+    (486, false, solutions::pe0486::solve_default),
+    (493, false, solutions::pe0493::solve_default),
+    (500, false, solutions::pe0500::solve_default),
+    (509, false, solutions::pe0509::solve_default),
+    (512, false, solutions::pe0512::solve_default),
+    (513, false, solutions::pe0513::solve_default),
+    (514, false, solutions::pe0514::solve_default),
+    (519, false, solutions::pe0519::solve_default),
+    (523, false, solutions::pe0523::solve_default),
+    (534, true, solutions::pe0534::solve_default),
+    (550, false, solutions::pe0550::solve_default),
+    (558, true, solutions::pe0558::solve_default),
+    (567, false, solutions::pe0567::solve_default),
+    (571, true, solutions::pe0571::solve_default),
+    (581, false, solutions::pe0581::solve_default),
+    (586, false, solutions::pe0586::solve_default),
+    (591, false, solutions::pe0591::solve_default),
+    (610, false, solutions::pe0610::solve_default),
+    (618, true, solutions::pe0618::solve_default),
+    (630, true, solutions::pe0630::solve_default),
+    (635, false, solutions::pe0635::solve_default),
+    (643, false, solutions::pe0643::solve_default),
+    (657, true, solutions::pe0657::solve_default),
+    (668, false, solutions::pe0668::solve_default),
+    (678, false, solutions::pe0678::solve_default),
+    (686, false, solutions::pe0686::solve_default),
+    (700, false, solutions::pe0700::solve_default),
+    (704, false, solutions::pe0704::solve_default),
+    (719, false, solutions::pe0719::solve_default),
+    (722, false, solutions::pe0722::solve_default),
+    (739, true, solutions::pe0739::solve_default),
+    (744, false, solutions::pe0744::solve_default),
+    (752, false, solutions::pe0752::solve_default),
+    (753, false, solutions::pe0753::solve_default),
+    (754, true, solutions::pe0754::solve_default),
+    (759, false, solutions::pe0759::solve_default),
+    (764, false, solutions::pe0764::solve_default),
+    (765, false, solutions::pe0765::solve_default),
+    (769, true, solutions::pe0769::solve_default),
+    (772, false, solutions::pe0772::solve_default),
+    (773, false, solutions::pe0773::solve_default),
+    (776, false, solutions::pe0776::solve_default),
+    (785, false, solutions::pe0785::solve_default),
+    (791, false, solutions::pe0791::solve_default),
+    (804, false, solutions::pe0804::solve_default),
+    (836, false, solutions::pe0836::solve_default),
+    (853, false, solutions::pe0853::solve_default),
+    (880, true, solutions::pe0880::solve_default),
+    (915, false, solutions::pe0915::solve_default),
+    (965, false, solutions::pe0965::solve_default),
+    (1000, false, solutions::pe1000::solve_default),
+    (1011, false, solutions::pe1011::solve_default),
+    (1014, false, solutions::pe1014::solve_default),
+    (1018, true, solutions::pe1018::solve_default),
+];
 
 fn main() {
-    let pe8_series = pe0008::load_series();
+    let json_mode = std::env::args().any(|a| a == "--json");
+    let mut fast_total_s = 0.0f64;
+    let mut slow_total_s = 0.0f64;
+    let mut records: Vec<(u32, bool, f64)> = Vec::with_capacity(PROBLEMS.len());
 
-    bench("PE0001", 10_000, || pe0001::solve(black_box(1000)));
-    bench("PE0002", 10_000, || pe0002::solve(black_box(4_000_000)));
-    bench("PE0003", 1_000, || {
-        pe0003::solve(black_box(600_851_475_143))
-    });
-    bench("PE0004", 100, || pe0004::solve(black_box(3)));
-    bench("PE0005", 10_000, || pe0005::solve(black_box(20)));
-    bench("PE0006", 100_000, || pe0006::solve(black_box(100)));
-    bench("PE0007", 200, || pe0007::solve(black_box(10_001)));
-    bench("PE0008", 10_000, || {
-        pe0008::solve(black_box(&pe8_series), black_box(13))
-    });
-    bench("PE0009", 1_000, || pe0009::solve(black_box(1000)));
-    bench("PE0010", 50, || pe0010::solve(black_box(2_000_000)));
+    for &(num, is_slow, solver) in PROBLEMS {
+        let start = Instant::now();
+        let _ans = black_box(solver());
+        let elapsed_s = start.elapsed().as_secs_f64();
+        if is_slow {
+            slow_total_s += elapsed_s;
+        } else {
+            fast_total_s += elapsed_s;
+        }
+        records.push((num, is_slow, elapsed_s));
+    }
+
+    if json_mode {
+        println!("{{");
+        println!("  \"fast_total_s\": {fast_total_s:.6},");
+        println!("  \"slow_total_s\": {slow_total_s:.6},");
+        println!("  \"all_total_s\": {:.6},", fast_total_s + slow_total_s);
+        println!("  \"problems\": {{");
+        for (idx, (num, _is_slow, secs)) in records.iter().enumerate() {
+            let comma = if idx + 1 == records.len() { "" } else { "," };
+            println!("    \"{num}\": {secs:.6}{comma}");
+        }
+        println!("  }}");
+        println!("}}");
+    } else {
+        for &(num, is_slow, secs) in &records {
+            let tag = if is_slow { " [slow]" } else { "" };
+            println!("PE{num:04}: {secs:>10.6}s{tag}");
+        }
+        println!("----------------------------------------");
+        println!("Standard (235 problems): {fast_total_s:.4}s");
+        println!("Slow     ( 15 problems): {slow_total_s:.4}s");
+        println!(
+            "Total    (250 problems): {:.4}s",
+            fast_total_s + slow_total_s
+        );
+    }
 }

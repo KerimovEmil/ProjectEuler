@@ -11,6 +11,10 @@ pub fn solve(limit: u64) -> u64 {
     (1..limit).filter(|&i| i % 3 == 0 || i % 5 == 0).sum()
 }
 
+pub fn solve_default() -> String {
+    solve(1000).to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

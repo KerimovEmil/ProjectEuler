@@ -16,6 +16,10 @@ pub fn solve(n: usize) -> u64 {
     primes_upto(n - 1).into_iter().map(|p| p as u64).sum()
 }
 
+pub fn solve_default() -> String {
+    solve(2_000_000).to_string()
+}
+
 /// Lucy_Hedgehog's sublinear prime-summation algorithm (mirrors `Problem10.lucy_algo`).
 pub fn lucy_algo(n: u64) -> u64 {
     let r = (n as f64).sqrt() as u64;
